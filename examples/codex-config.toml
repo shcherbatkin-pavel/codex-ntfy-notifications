@@ -1,0 +1,24 @@
+# Add these sections to your existing ~/.codex/config.toml.
+#
+# Replace <username> with your Linux username.
+# The notification scripts are expected to be located in ~/.codex/.
+
+# Called by Codex when a turn is completed.
+notify = [
+  "python3",
+  "/home/<username>/.codex/turn_notify.py"
+]
+
+# Enables Codex hooks.
+[features]
+hooks = true
+
+# Sends a notification whenever Codex requests permission.
+[[hooks.PermissionRequest]]
+matcher = "*"
+
+[[hooks.PermissionRequest.hooks]]
+type = "command"
+command = "/usr/bin/python3 /home/<username>/.codex/permission_notify.py"
+timeout = 10
+statusMessage = "Sending notification to phone"
