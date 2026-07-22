@@ -17,6 +17,10 @@ or newer. The configuration example below targets Linux paths.
   showing an approval prompt. The hook sends the request details to ntfy but
   does not approve or deny the action; the normal Codex prompt remains in
   control.
+- Codex runs `question_notify.py` through the `PreToolUse` hook when the
+  `request_user_input` tool displays a structured question card. The
+  notification includes only the project name and question count, not the
+  question text or answer choices.
 
 ## Installation
 
@@ -26,7 +30,12 @@ Clone the repository and copy the notification scripts to your Codex directory:
 git clone https://github.com/shcherbatkin-pavel/codex-ntfy-notifications.git
 cd codex-ntfy-notifications
 mkdir -p ~/.codex
-install -m 755 send_ntfy.py turn_notify.py permission_notify.py ~/.codex/
+install -m 755 \
+  send_ntfy.py \
+  turn_notify.py \
+  permission_notify.py \
+  question_notify.py \
+  ~/.codex/
 ```
 
 ## Create an ntfy topic
@@ -69,9 +78,20 @@ type = "command"
 command = "/usr/bin/python3 /home/<username>/.codex/permission_notify.py"
 timeout = 10
 statusMessage = "Sending notification to phone"
+
+[[hooks.PreToolUse]]
+matcher = "^request_user_input$"
+
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = "/usr/bin/python3 /home/<username>/.codex/question_notify.py"
+timeout = 10
+statusMessage = "Sending question notification to phone"
 ```
 
-Restart Codex after changing the configuration.
+Restart Codex after changing the configuration. Run `/hooks`, review the new
+hook, and trust it before relying on question notifications. Codex stores hook
+trust separately and skips new or changed hooks until they are trusted.
 
 ## Test the notification
 
@@ -88,11 +108,18 @@ python3 ~/.codex/send_ntfy.py \
 If the command succeeds but no notification arrives, confirm that the mobile
 app is subscribed to the exact topic stored in `~/.codex/ntfy_topic`.
 
+To exercise the question hook directly, run:
+
+```bash
+printf '%s' '{"hook_event_name":"PreToolUse","tool_name":"request_user_input","cwd":"/tmp/example","tool_input":{"questions":[{"id":"choice"}]}}' \
+  | python3 ~/.codex/question_notify.py
+```
+
 ## Privacy and security
 
-This project sends assistant messages and permission-request details, including
-commands, to the public `https://ntfy.sh/` service. Anyone who knows the topic
-name can subscribe to it or publish messages to it.
+This project sends project names, assistant messages, and permission-request
+details, including commands, to the public `https://ntfy.sh/` service. Anyone
+who knows the topic name can subscribe to it or publish messages to it.
 
 Treat the topic name as a secret delivery address: generate a long random value,
 keep `~/.codex/ntfy_topic` private, and never commit the real topic to Git.

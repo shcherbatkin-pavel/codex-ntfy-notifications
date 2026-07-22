@@ -22,3 +22,13 @@ type = "command"
 command = "/usr/bin/python3 /home/<username>/.codex/permission_notify.py"
 timeout = 10
 statusMessage = "Sending notification to phone"
+
+# Sends a notification when Codex displays a structured question card.
+[[hooks.PreToolUse]]
+matcher = "^request_user_input$"
+
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = "/usr/bin/python3 /home/<username>/.codex/question_notify.py"
+timeout = 10
+statusMessage = "Sending question notification to phone"
