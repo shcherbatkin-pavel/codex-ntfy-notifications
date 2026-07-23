@@ -11,8 +11,10 @@ or newer. The configuration example below targets Linux paths.
 
 - Codex runs `turn_notify.py` through its `notify` setting after an agent turn
   completes. The script forwards the last assistant message to ntfy.
-- Question-like messages receive a higher-priority notification. This is a
-  text-based heuristic, not a distinct Codex lifecycle event.
+- Messages whose final non-empty paragraph looks like a question receive a
+  higher-priority notification. Limiting the text-based heuristic to the
+  conclusion avoids treating quoted questions in completion reports as input
+  requests; this is still not a distinct Codex lifecycle event.
 - Codex runs `permission_notify.py` through the `PermissionRequest` hook before
   showing an approval prompt. The hook sends the request details to ntfy but
   does not approve or deny the action; the normal Codex prompt remains in
