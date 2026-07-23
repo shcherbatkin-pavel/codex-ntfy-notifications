@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -16,6 +17,11 @@ def looks_like_question(message: str) -> bool:
     """Estimate whether Codex is waiting for a user response."""
 
     normalized = message.strip().lower()
+
+    if not normalized:
+        return False
+
+    final_paragraph = re.split(r"\n\s*\n", normalized)[-1]
 
     question_markers = (
         "?",
@@ -35,7 +41,7 @@ def looks_like_question(message: str) -> bool:
         "continue?",
     )
 
-    return any(marker in normalized for marker in question_markers)
+    return any(marker in final_paragraph for marker in question_markers)
 
 
 def project_name(cwd: str) -> str:
